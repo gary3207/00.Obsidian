@@ -22,7 +22,7 @@ The local collector reads databases without modifying them on a five-minute sche
 
 ## Start a task
 
-1. Read `60_Operations/20_Project-Map.md`; match the actual project working path, not the Bot/Profile home.
+1. Read `60_Operations/20_Project-Map.md`; the project whose `실제 경로` equals or contains the actual working path (a subfolder such as `source/<x>` belongs to that project; match by path prefix, not by name), not the Bot/Profile home.
 2. Read that project's `10_Requirements.md` and `30_Current-State.md`, plus `20_Decisions.md` when relevant.
 3. Read `50_Lessons/00_Index.md` and only applicable verified lessons.
 4. Search past sessions only as needed using file tools or `session_search`; cite real source session/message IDs.
