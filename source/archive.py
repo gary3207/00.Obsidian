@@ -564,7 +564,7 @@ class Archive:
             "id": session["id"], "title": title, "cwd": session.get("cwd"), "parent": session.get("parent_session_id"), "model": u["model"], "named": bool(session.get("title")),
             "created": session.get("started_at"), "last_activity": session.get("last_activity_at"),
             "source_rows": len(messages), "archived_rows": len(allowed), "failures": found,
-            "chat_id": session.get("chat_id"), "files": paths, "artifacts": self.artifact_paths(allowed),
+            "chat_id": session.get("chat_id"), "files": paths, "artifacts": self.artifact_paths(allowed), "project_id": old.get("project_id"),
             "collected_at": time.time() if changed else old.get("collected_at", time.time())}
         return changed
 
@@ -647,7 +647,8 @@ class Archive:
                                 matches.append((len(str(Path(p).resolve())), project["id"]))
                         except (OSError, ValueError):
                             pass
-            session["project_id"] = max(matches)[1] if matches else None
+            # A moved project folder leaves old cwds dangling; keep the link they already had.
+            session["project_id"] = max(matches)[1] if matches else session.get("project_id") if cwd and not Path(cwd).exists() else None
         # Delegate child sessions without cwd inherit an unambiguous parent association.
         for session in self.state["sessions"].values():
             if not session.get("project_id") and session.get("parent"):

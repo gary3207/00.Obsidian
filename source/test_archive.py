@@ -522,6 +522,26 @@ class ArchiveCheck(unittest.TestCase):
         self.assertTrue((self.vault / "60_Operations/00_Archive-Health.md").exists())
 
 
+    def test_project_link_survives_moved_folder(self):
+        archive = load_archive()
+        work, old = self.root / "moved", self.root / "old"
+        work.mkdir()
+        old.symlink_to(work, target_is_directory=True)
+        with closing(sqlite3.connect(self.home / "state.db")) as db, db:
+            db.execute("UPDATE sessions SET cwd=?", (str(old),))
+        with closing(sqlite3.connect(self.home / "projects.db")) as db, db:
+            db.execute("CREATE TABLE projects(id TEXT PRIMARY KEY,name TEXT,primary_path TEXT)")
+            db.execute("INSERT INTO projects VALUES(?,?,?)", ("p1", "이동 프로젝트", str(work)))
+        self.assertEqual(archive.run(self.cfg)["errors"], [])
+        old.unlink()
+        self.assertEqual(archive.run(self.cfg, force=True)["errors"], [])
+        sessions = next((self.vault / "10_Projects").glob("*/50_Sessions.md")).read_text(encoding="utf-8")
+        self.assertIn("합성 검사]]", sessions)
+        old.mkdir()  # an existing cwd outside every project is not kept linked
+        self.assertEqual(archive.run(self.cfg, force=True)["errors"], [])
+        sessions = next((self.vault / "10_Projects").glob("*/50_Sessions.md")).read_text(encoding="utf-8")
+        self.assertNotIn("합성 검사]]", sessions)
+
     def test_current_summary_template_preserves_authored_history_on_repeat(self):
         archive = load_archive()
         with closing(sqlite3.connect(self.home / "projects.db")) as db, db:
